@@ -23,11 +23,14 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Handler
 import android.os.SystemClock
@@ -260,11 +263,13 @@ fun View.getCenter(): PointF {
 }
 
 fun View.applyRootViewInsets() {
+    val initialPaddingLeft = paddingLeft
+    val initialPaddingRight = paddingRight
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
         val displayCutoutInsets = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-        val left = maxOf(systemBarsInsets.left, displayCutoutInsets.left)
-        val right = maxOf(systemBarsInsets.right, displayCutoutInsets.right)
+        val left = maxOf(systemBarsInsets.left, displayCutoutInsets.left) + initialPaddingLeft
+        val right = maxOf(systemBarsInsets.right, displayCutoutInsets.right) + initialPaddingRight
         view.setPadding(left, 0, right, 0)
         view.background = ColorDrawable(Color.BLACK)
         insets
@@ -272,19 +277,45 @@ fun View.applyRootViewInsets() {
 }
 
 fun View.applyBottomInset() {
+    val initialPaddingLeft = paddingLeft
+    val initialPaddingTop = paddingTop
+    val initialPaddingRight = paddingRight
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-        view.setPadding(0, 0, 0, systemBarsInsets.bottom)
+        view.setPadding(
+            initialPaddingLeft,
+            initialPaddingTop,
+            initialPaddingRight,
+            systemBarsInsets.bottom
+        )
         insets
     }
 }
 
 fun View.applyToolbarInsets() {
+    val initialPaddingLeft = paddingLeft
+    val initialPaddingRight = paddingRight
+    val initialPaddingBottom = paddingBottom
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
         val displayCutoutInsets = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
         val top = maxOf(systemBarsInsets.top, displayCutoutInsets.top)
-        view.setPadding(0, top, 0, 0)
+        view.setPadding(initialPaddingLeft, top, initialPaddingRight, initialPaddingBottom)
         insets
     }
+}
+
+fun View.applyCardBackground(radiusDp: Int) {
+    val radius = dp(radiusDp.toFloat())
+    val content = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(sres.getColor(R.attr.cardBgColor))
+        cornerRadius = radius
+    }
+    val ripple = RippleDrawable(
+        ColorStateList.valueOf(sres.getColor(android.R.attr.colorControlHighlight)),
+        content,
+        content
+    )
+    this.background = ripple
 }

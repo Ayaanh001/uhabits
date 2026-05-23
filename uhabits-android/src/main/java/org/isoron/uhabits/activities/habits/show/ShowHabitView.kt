@@ -22,19 +22,35 @@ package org.isoron.uhabits.activities.habits.show
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.FrameLayout
+import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.screens.habits.show.ShowHabitPresenter
 import org.isoron.uhabits.core.ui.screens.habits.show.ShowHabitState
 import org.isoron.uhabits.databinding.ShowHabitBinding
 import org.isoron.uhabits.utils.applyBottomInset
+import org.isoron.uhabits.utils.applyCardBackground
 import org.isoron.uhabits.utils.applyToolbarInsets
 import org.isoron.uhabits.utils.setupToolbar
 
-class ShowHabitView(context: Context) : FrameLayout(context) {
+class ShowHabitView(context: Context, private val preferences: Preferences) : FrameLayout(context) {
     private val binding = ShowHabitBinding.inflate(LayoutInflater.from(context))
 
     init {
         binding.toolbar.applyToolbarInsets()
         addView(binding.root)
+        applyCornerRadius()
+    }
+
+    private fun applyCornerRadius() {
+        val radius = preferences.detailsCardCornerRadius
+        binding.subtitleCard.applyCardBackground(radius)
+        binding.overviewCard.applyCardBackground(radius)
+        binding.notesCard.applyCardBackground(radius)
+        binding.targetCard.applyCardBackground(radius)
+        binding.streakCard.applyCardBackground(radius)
+        binding.scoreCard.applyCardBackground(radius)
+        binding.frequencyCard.applyCardBackground(radius)
+        binding.historyCard.applyCardBackground(radius)
+        binding.barCard.applyCardBackground(radius)
     }
 
     fun setState(data: ShowHabitState) {

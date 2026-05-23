@@ -41,7 +41,8 @@
         <LinearLayout
             style="@style/CardList"
             android:id="@+id/linearLayout"
-            android:clipToPadding="false">
+            android:clipToPadding="false"
+            android:padding="0dp">
 
             <org.isoron.uhabits.activities.habits.show.views.SubtitleCardView
                 android:id="@+id/subtitleCard"

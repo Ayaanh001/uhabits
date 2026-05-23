@@ -119,7 +119,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.appcompat)
-    implementation(libs.legacy.preference.v14)
+    implementation(libs.preference)
     implementation(libs.legacy.support.v4)
     implementation(libs.material)
     implementation(libs.documentfile)

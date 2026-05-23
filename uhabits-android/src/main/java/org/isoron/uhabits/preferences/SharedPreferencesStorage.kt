@@ -93,6 +93,9 @@ class SharedPreferencesStorage(
             "pref_unknown_enabled" -> {
                 preferences.areQuestionMarksEnabled = getBoolean(key, false)
             }
+            "pref_card_corner_radius" -> {
+                preferences.cardCornerRadius = getString(key, "12").toInt()
+            }
         }
         sharedPreferences.registerOnSharedPreferenceChangeListener(this)
     }

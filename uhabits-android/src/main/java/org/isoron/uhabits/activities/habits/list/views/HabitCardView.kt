@@ -20,7 +20,10 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PointF
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
@@ -42,6 +45,7 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.RingView
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.ModelObservable
+import org.isoron.uhabits.core.preferences.Preferences
 import org.isoron.uhabits.core.ui.screens.habits.list.ListHabitsBehavior
 import org.isoron.uhabits.inject.ActivityContext
 import org.isoron.uhabits.utils.currentTheme
@@ -53,18 +57,21 @@ class HabitCardViewFactory(
     @ActivityContext val context: Context,
     private val checkmarkPanelFactory: CheckmarkPanelViewFactory,
     private val numberPanelFactory: NumberPanelViewFactory,
-    private val behavior: ListHabitsBehavior
+    private val behavior: ListHabitsBehavior,
+    private val preferences: Preferences
 ) {
-    fun create() = HabitCardView(context, checkmarkPanelFactory, numberPanelFactory, behavior)
+    fun create() = HabitCardView(context, checkmarkPanelFactory, numberPanelFactory, behavior, preferences)
 }
 
 class HabitCardView(
     @ActivityContext context: Context,
     checkmarkPanelFactory: CheckmarkPanelViewFactory,
     numberPanelFactory: NumberPanelViewFactory,
-    private val behavior: ListHabitsBehavior
+    private val behavior: ListHabitsBehavior,
+    private val preferences: Preferences
 ) : FrameLayout(context),
-    ModelObservable.Listener {
+    ModelObservable.Listener,
+    Preferences.Listener {
 
     var buttonCount
         get() = checkmarkPanel.buttonCount
@@ -133,9 +140,9 @@ class HabitCardView(
 
     init {
         scoreRing = RingView(context).apply {
-            val thickness = dp(3f)
-            val margin = dp(8f).toInt()
-            val ringSize = dp(15f).toInt()
+            val thickness = dp(4.5f)
+            val margin = dp(12f).toInt()
+            val ringSize = dp(32f).toInt()
             layoutParams = LinearLayout.LayoutParams(ringSize, ringSize).apply {
                 setMargins(margin, 0, margin, 0)
                 gravity = Gravity.CENTER
@@ -188,6 +195,9 @@ class HabitCardView(
             orientation = LinearLayout.HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
             elevation = dp(1f)
+            if (SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                clipToOutline = true
+            }
 
             addView(scoreRing)
             addView(label)
@@ -202,9 +212,11 @@ class HabitCardView(
 
         clipToPadding = false
         layoutParams = LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        val margin = dp(3f).toInt()
-        setPadding(margin, 0, margin, margin)
+        val horizontalMargin = dp(12f).toInt()
+        val verticalMargin = dp(4f).toInt()
+        setPadding(horizontalMargin, verticalMargin, horizontalMargin, verticalMargin)
         addView(innerFrame)
+        updateBackground(isSelected)
     }
 
     override fun onModelChange() {
@@ -256,12 +268,25 @@ class HabitCardView(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         habit?.observable?.addListener(this)
+        preferences.addListener(this)
+        updateBackground(isSelected)
     }
 
     override fun onDetachedFromWindow() {
         habit?.observable?.removeListener(this)
+        preferences.removeListener(this)
         super.onDetachedFromWindow()
     }
+
+    override fun onPreferencesChanged() {
+        Handler(Looper.getMainLooper()).post {
+            updateBackground(isSelected)
+        }
+    }
+
+    override fun onCheckmarkSequenceChanged() {}
+    override fun onNotificationsChanged() {}
+    override fun onQuestionMarksChanged() {}
 
     private fun copyAttributesFrom(h: Habit) {
         fun getActiveColor(habit: Habit): Int {
@@ -300,20 +325,39 @@ class HabitCardView(
 
     private fun triggerRipple(x: Float, y: Float) {
         val background = innerFrame.background
-        background.setHotspot(x, y)
-        background.state = intArrayOf(
-            android.R.attr.state_pressed,
-            android.R.attr.state_enabled
-        )
-        Handler().postDelayed({ background.state = intArrayOf() }, 25)
+        if (background is RippleDrawable) {
+            background.setHotspot(x, y)
+            background.state = intArrayOf(
+                android.R.attr.state_pressed,
+                android.R.attr.state_enabled
+            )
+            Handler(Looper.getMainLooper()).postDelayed({ background.state = intArrayOf() }, 25)
+        }
     }
 
     private fun updateBackground(isSelected: Boolean) {
-        val background = when (isSelected) {
-            true -> R.drawable.selected_box
-            false -> R.drawable.ripple
+        val radius = dp(preferences.cardCornerRadius.toFloat())
+        if (isSelected) {
+            val shape = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(sres.getColor(R.attr.highlightedBackgroundColor))
+                setStroke(dp(2f).toInt(), sres.getColor(R.attr.contrast40))
+                cornerRadius = radius
+            }
+            innerFrame.background = shape
+        } else {
+            val content = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(sres.getColor(R.attr.cardBgColor))
+                cornerRadius = radius
+            }
+            val ripple = RippleDrawable(
+                ColorStateList.valueOf(sres.getColor(android.R.attr.colorControlHighlight)),
+                content,
+                content
+            )
+            innerFrame.background = ripple
         }
-        innerFrame.setBackgroundResource(background)
     }
 
     companion object {

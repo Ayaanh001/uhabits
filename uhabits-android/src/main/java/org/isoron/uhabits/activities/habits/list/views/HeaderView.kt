@@ -58,8 +58,8 @@ class HeaderView(
 
     init {
         setScrollerBucketSize(dim(R.dimen.checkmarkWidth).toInt())
-        setBackgroundColor(sres.getColor(R.attr.headerBackgroundColor))
-        elevation = dp(2.0f)
+        setBackgroundColor(Color.TRANSPARENT)
+        elevation = 0f
     }
 
     override fun atMidnight() {
@@ -110,7 +110,7 @@ class HeaderView(
             textSize = dim(R.dimen.tinyTextSize)
             textAlign = Paint.Align.CENTER
             typeface = Typeface.DEFAULT_BOLD
-            color = sres.getColor(R.attr.contrast60)
+            color = sres.getColor(R.attr.contrast100)
         }
 
         fun draw(canvas: Canvas) {
@@ -123,7 +123,7 @@ class HeaderView(
 
             repeat(buttonCount) { index ->
                 rect.set(0f, 0f, width, height)
-                rect.offset(canvas.width.toFloat() - dp(3.0f), 0f)
+                rect.offset(canvas.width.toFloat() - dp(12.0f), 0f)
 
                 if (isReversed) {
                     rect.offset(-(index + 1) * width, 0f)
@@ -145,8 +145,13 @@ class HeaderView(
                 val dayOfMonth = date.day.toString()
                 val y1 = rect.centerY() - 0.25 * em
                 val y2 = rect.centerY() + 1.25 * em
+
+                paint.alpha = if (date == today) 255 else 160
                 canvas.drawText(dayOfWeek, rect.centerX(), y1.toFloat(), paint)
+
+                paint.textSize = dim(R.dimen.smallTextSize)
                 canvas.drawText(dayOfMonth, rect.centerX(), y2.toFloat(), paint)
+                paint.textSize = dim(R.dimen.tinyTextSize)
             }
         }
     }

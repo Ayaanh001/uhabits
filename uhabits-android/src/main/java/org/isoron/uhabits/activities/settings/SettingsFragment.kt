@@ -28,6 +28,7 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.Log
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +36,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreferenceCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.isoron.platform.time.DayOfWeek
 import org.isoron.platform.time.JavaLocalDateFormatter
@@ -107,21 +109,33 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val sr = StyledResources(context!!)
-        view.setBackgroundColor(sr.getColor(R.attr.contrast0))
+        val sr = StyledResources(requireContext())
+        view.setBackgroundColor(sr.getColor(R.attr.windowBackgroundColor))
         super.onViewCreated(view, savedInstanceState)
     }
 
     override fun onCreateRecyclerView(
-        inflater: LayoutInflater?,
-        parent: ViewGroup?,
+        inflater: LayoutInflater,
+        parent: ViewGroup,
         savedInstanceState: Bundle?
-    ): RecyclerView? {
-        return super.onCreateRecyclerView(inflater, parent, savedInstanceState)
-            .also { it.applyBottomInset() }
+    ): RecyclerView {
+        val recyclerView = super.onCreateRecyclerView(inflater, parent, savedInstanceState)
+        val margin = resources.getDimensionPixelSize(R.dimen.large_margin)
+        val radiusLarge = resources.getDimensionPixelSize(R.dimen.settings_corner_radius_large).toFloat()
+        val radiusSmall = resources.getDimensionPixelSize(R.dimen.settings_corner_radius_small).toFloat()
+        val itemGap = resources.getDimensionPixelSize(R.dimen.settings_item_gap)
+
+        recyclerView.addItemDecoration(
+            SettingsGroupDecoration(margin, radiusLarge, radiusSmall, itemGap)
+        )
+        return recyclerView.also { it.applyBottomInset() }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
+        if (preference is SwitchPreferenceCompat) {
+            view?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        }
+
         val key = preference.key ?: return false
         when (key) {
             "reminderSound" -> {
@@ -161,17 +175,17 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         sharedPrefs = preferenceManager.sharedPreferences
         sharedPrefs!!.registerOnSharedPreferenceChangeListener(this)
         if (!prefs.isDeveloper) {
-            val devCategory = findPreference("devCategory") as PreferenceCategory
-            devCategory.isVisible = false
+            val devCategory = findPreference<PreferenceCategory>("devCategory")
+            devCategory?.isVisible = false
         }
         updateWeekdayPreference()
         updatePublicBackupFolderSummary()
 
-        findPreference("reminderSound").isVisible = false
+        findPreference<Preference>("reminderSound")?.isVisible = false
     }
 
     private fun updateWeekdayPreference() {
-        val weekdayPref = findPreference("pref_first_weekday") as ListPreference
+        val weekdayPref = findPreference<ListPreference>("pref_first_weekday") ?: return
         val currentFirstWeekday = prefs.firstWeekday.daysSinceSunday + 1
         val dayNames = JavaLocalDateFormatter(Locale.getDefault()).longWeekdayNames(DayOfWeek.SATURDAY)
         val dayValues = arrayOf("7", "1", "2", "3", "4", "5", "6")
@@ -194,8 +208,8 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     }
 
     private fun setResultOnPreferenceClick(key: String, result: Int) {
-        val pref = findPreference(key)
-        pref.onPreferenceClickListener =
+        val pref = findPreference<Preference>(key)
+        pref?.onPreferenceClickListener =
             Preference.OnPreferenceClickListener {
                 requireActivity().setResult(result)
                 requireActivity().finish()
@@ -226,12 +240,12 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     private fun updateRingtoneDescription() {
         val ringtoneName = ringtoneManager!!.getName() ?: return
-        val ringtonePreference = findPreference("reminderSound")
-        ringtonePreference.summary = ringtoneName
+        val ringtonePreference = findPreference<Preference>("reminderSound")
+        ringtonePreference?.summary = ringtoneName
     }
 
     private fun updatePublicBackupFolderSummary() {
-        val pref = findPreference("publicBackupFolder")
+        val pref = findPreference<Preference>("publicBackupFolder") ?: return
         val uriString = sharedPrefs?.getString("publicBackupFolder", null)
         if (uriString == null) {
             pref.summary = getString(R.string.no_public_backup_folder_selected)

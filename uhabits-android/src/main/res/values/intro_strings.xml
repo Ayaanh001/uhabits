@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_title_5">Restore backup</string>
+    <string name="intro_description_5">If you have a previous backup of your habits, you can restore them now or skip this step.</string>
+    <string name="intro_btn_import">Import backup</string>
+</resources>

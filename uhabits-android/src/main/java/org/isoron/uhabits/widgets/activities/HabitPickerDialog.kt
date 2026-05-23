@@ -19,19 +19,22 @@
 
 package org.isoron.uhabits.widgets.activities
 
-import android.app.Activity
 import android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID
 import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.ListView
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.AndroidThemeSwitcher
 import org.isoron.uhabits.core.preferences.WidgetPreferences
+import org.isoron.uhabits.utils.applyRootViewInsets
+import org.isoron.uhabits.utils.applyToolbarInsets
 import org.isoron.uhabits.widgets.WidgetUpdater
 
 class BooleanHabitPickerDialog : HabitPickerDialog() {
@@ -44,7 +47,7 @@ class NumericalHabitPickerDialog : HabitPickerDialog() {
     override fun getEmptyMessage() = R.string.no_numerical_habits
 }
 
-open class HabitPickerDialog : Activity() {
+open class HabitPickerDialog : AppCompatActivity() {
 
     private var widgetId = 0
     private lateinit var widgetPreferences: WidgetPreferences
@@ -57,7 +60,8 @@ open class HabitPickerDialog : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val component = (applicationContext as HabitsApplication).component
-        AndroidThemeSwitcher(this, component.preferences).apply()
+        val themeSwitcher = AndroidThemeSwitcher(this, component.preferences)
+        themeSwitcher.apply()
         val habitList = component.habitList
         widgetPreferences = component.widgetPreferences
         widgetUpdater = component.widgetUpdater
@@ -80,8 +84,12 @@ open class HabitPickerDialog : Activity() {
         }
 
         setContentView(R.layout.widget_configure_activity)
+        findViewById<View>(R.id.rootView).applyRootViewInsets()
+        val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        toolbar.applyToolbarInsets()
+        setSupportActionBar(toolbar)
+
         val listView = findViewById<ListView>(R.id.listView)
-        val saveButton = findViewById<Button>(R.id.buttonSave)
 
         with(listView) {
             adapter = ArrayAdapter(

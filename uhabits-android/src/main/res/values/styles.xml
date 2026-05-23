@@ -21,7 +21,9 @@
     <style name="AppBaseTheme" parent="@style/Theme.MaterialComponents.Light.NoActionBar">
         <item name="aboutScreenColor">@color/blue_800</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
-        <item name="actionModeBackground">@color/grey_700</item>
+        <item name="actionModeBackground">@color/white</item>
+        <item name="actionModeTheme">@style/ActionModeThemeLight</item>
+
         <item name="android:alertDialogTheme">@style/Theme.AppCompat.Light.Dialog</item>
         <item name="android:dialogTheme">@style/Theme.AppCompat.Light.Dialog</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
@@ -31,16 +33,16 @@
         <item name="cardBackground">@drawable/card_light_background</item>
         <item name="cardBgColor">@color/grey_50</item>
         <item name="colorAccent">?aboutScreenColor</item>
-        <item name="colorPrimary">#363636</item>
-        <item name="colorPrimaryDark">#303030</item>
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@color/white</item>
         <item name="dialogIconChangeColor">@drawable/ic_action_color_light</item>
         <item name="headerBackgroundColor">@color/grey_200</item>
         <item name="highlightedBackgroundColor">@color/grey_100</item>
         <item name="iconAdd">@drawable/ic_action_add_dark</item>
         <item name="iconArchive">@drawable/ic_action_archive_dark</item>
-        <item name="iconChangeColor">@drawable/ic_action_color_dark</item>
+        <item name="iconChangeColor">@drawable/ic_action_color_light</item>
         <item name="iconDownload">@drawable/ic_action_download_dark</item>
-        <item name="iconEdit">@drawable/ic_action_edit_dark</item>
+        <item name="iconEdit">@drawable/ic_action_edit_light</item>
         <item name="iconFilter">@drawable/ic_action_filter_dark</item>
         <item name="iconUnarchive">@drawable/ic_action_unarchive_dark</item>
         <item name="iconArrowUp">@drawable/ic_arrow_up_light</item>
@@ -56,7 +58,7 @@
         <item name="scrollableRecyclerViewStyle">@style/ScrollableRecyclerViewStyle</item>
         <item name="selectedBackground">@drawable/selected_box</item>
         <item name="toolbarPopupTheme">@style/ThemeOverlay.AppCompat.Light</item>
-        <item name="useHabitColorAsPrimary">true</item>
+        <item name="useHabitColorAsPrimary">false</item>
         <item name="widgetBackgroundAlpha">1</item>
         <item name="widgetShadowAlpha">0.25</item>
         <item name="windowActionModeOverlay">true</item>
@@ -65,11 +67,20 @@
         <item name="android:textColorAlertDialogListItem">@color/grey_800</item>
         <item name="singleLineTitle">false</item>
         <item name="dialogFormLabelColor">@color/white</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DialogButtonStyleLight</item>
+        <item name="buttonBarPositiveButtonStyle">@style/DialogButtonStyleLight</item>
+    </style>
+
+    <style name="ActionModeThemeLight" parent="ThemeOverlay.AppCompat.Light">
+        <item name="colorControlNormal">@color/black</item>
+        <item name="android:textColorPrimary">@color/black</item>
     </style>
 
     <style name="AppBaseThemeDark" parent="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar">
         <item name="aboutScreenColor">@color/blue_300</item>
         <item name="actionModeBackground">@color/grey_800</item>
+        <item name="actionModeTheme">@style/ActionModeThemeDark</item>
         <item name="android:alertDialogTheme">@style/Theme.AppCompat.Dialog</item>
         <item name="android:dialogTheme">@style/Theme.AppCompat.Dialog</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
@@ -78,7 +89,7 @@
         <item name="cardBgColor">@color/grey_850</item>
         <item name="colorAccent">?aboutScreenColor</item>
         <item name="colorPrimary">@color/grey_950</item>
-        <item name="colorPrimaryDark">@color/black</item>
+        <item name="colorPrimaryDark">@color/grey_950</item>
         <item name="dialogIconChangeColor">@drawable/ic_action_color_dark</item>
         <item name="headerBackgroundColor">@color/grey_900</item>
         <item name="highlightedBackgroundColor">@color/grey_800</item>
@@ -113,6 +124,12 @@
         <item name="android:textColorAlertDialogListItem">@color/grey_100</item>
         <item name="singleLineTitle">false</item>
         <item name="dialogFormLabelColor">@color/grey_800</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+    </style>
+
+    <style name="ActionModeThemeDark" parent="ThemeOverlay.AppCompat">
+        <item name="colorControlNormal">@color/white</item>
+        <item name="android:textColorPrimary">@color/white</item>
     </style>
 
     <style name="AppBaseThemeDark.PureBlack">
@@ -135,6 +152,7 @@
         <item name="windowBackgroundColor">@color/black</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material.PureBlack</item>
         <item name="dialogFormLabelColor">@color/grey_800</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
     </style>
 
     <style name="BaseDialog" parent="Theme.AppCompat.Light.Dialog">
@@ -180,6 +198,11 @@
         <item name="android:textColor">@color/grey_100</item>
     </style>
 
+    <style name="DialogButtonStyleLight" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textSize">@dimen/regularTextSize</item>
+        <item name="android:textColor">@color/grey_800</item>
+    </style>
+
     <style name="SmallSpinner">
         <item name="android:textColor">?attr/contrast60</item>
         <item name="android:textSize">@dimen/smallTextSize</item>
@@ -199,17 +222,16 @@
         <item name="android:paddingTop">16dp</item>
         <item name="android:paddingBottom">16dp</item>
         <item name="android:paddingLeft">16dp</item>
-        <item name="android:paddingRight">4dp</item>
-        <item name="android:layout_marginBottom">3dp</item>
-        <item name="android:layout_marginLeft">3dp</item>
-        <item name="android:layout_marginRight">3dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:layout_marginLeft">12dp</item>
+        <item name="android:layout_marginRight">12dp</item>
         <item name="android:background">?cardBackground</item>
     </style>
 
     <style name="Card" parent="CardCommon">
-        <item name="android:layout_marginBottom">1dp</item>
         <item name="android:elevation">1dp</item>
-        <item name="android:background">?attr/cardBgColor</item>
+        <item name="android:background">@drawable/ripple</item>
     </style>
 
     <style name="CardHeader">
@@ -217,6 +239,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">12dp</item>
         <item name="android:textSize">@dimen/regularTextSize</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="About" />
@@ -248,7 +271,8 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">?colorPrimary</item>
-        <item name="android:theme">@style/ThemeOverlay.AppCompat.Dark.ActionBar</item>
+        <item name="titleTextColor">?attr/contrast100</item>
+        <item name="android:theme">@style/ThemeOverlay.AppCompat.ActionBar</item>
     </style>
 
     <style name="Preference.Category.Material">

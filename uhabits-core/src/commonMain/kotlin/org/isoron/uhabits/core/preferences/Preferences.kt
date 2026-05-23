@@ -218,6 +218,20 @@ open class Preferences(private val storage: Storage) {
             for (l in listeners) l.onQuestionMarksChanged()
         }
 
+    open var cardCornerRadius: Int
+        get() = storage.getString("pref_card_corner_radius", "12").toInt()
+        set(value) {
+            storage.putString("pref_card_corner_radius", value.toString())
+            for (l in listeners) l.onPreferencesChanged()
+        }
+
+    open var detailsCardCornerRadius: Int
+        get() = storage.getString("pref_details_card_corner_radius", "12").toInt()
+        set(value) {
+            storage.putString("pref_details_card_corner_radius", value.toString())
+            for (l in listeners) l.onPreferencesChanged()
+        }
+
     /**
      * @return An integer representing the first day of the week. Sunday
      * corresponds to 1, Monday to 2, and so on, until Saturday, which is
@@ -250,6 +264,7 @@ open class Preferences(private val storage: Storage) {
         fun onCheckmarkSequenceChanged() {}
         fun onNotificationsChanged() {}
         fun onQuestionMarksChanged() {}
+        fun onPreferencesChanged() {}
     }
 
     interface Storage {

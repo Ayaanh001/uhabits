@@ -19,8 +19,11 @@
 
 package org.isoron.uhabits.activities.intro
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import com.github.appintro.AppIntro2
 import com.github.appintro.AppIntroFragment
@@ -62,6 +65,35 @@ class IntroActivity : AppIntro2() {
                 Color.parseColor("#9575cd")
             )
         )
+
+        addSlide(IntroImportFragment().apply {
+            onImportClick = {
+                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                Log.d("IntroActivity", "Starting file picker")
+                @Suppress("DEPRECATION")
+                this@IntroActivity.startActivityForResult(intent, 9999)
+            }
+        })
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        Log.d("IntroActivity", "onActivityResult: requestCode=$requestCode, resultCode=$resultCode")
+        if (requestCode == 9999 && resultCode == Activity.RESULT_OK && data != null) {
+            Log.d("IntroActivity", "File selected, setting result and finishing")
+            val resultIntent = Intent().apply {
+                this.data = data.data
+                this.putExtra("isImport", true)
+                this.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            setResult(Activity.RESULT_OK, resultIntent)
+            finish()
+        }
     }
 
     override fun onDonePressed(currentFragment: Fragment?) {

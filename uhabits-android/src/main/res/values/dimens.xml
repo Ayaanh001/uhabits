@@ -27,4 +27,8 @@
     <dimen name="smallerTextSize">12sp</dimen>
     <dimen name="tinyTextSize">10sp</dimen>
     <dimen name="habitNameWidth">160dp</dimen>
+    <dimen name="large_margin">12dp</dimen>
+    <dimen name="settings_corner_radius_large">24dp</dimen>
+    <dimen name="settings_corner_radius_small">8dp</dimen>
+    <dimen name="settings_item_gap">3dp</dimen>
 </resources>

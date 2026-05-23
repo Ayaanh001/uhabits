@@ -24,6 +24,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import me.tatarka.inject.annotations.Inject
 import nl.dionsegijn.konfetti.core.Party
@@ -89,6 +90,7 @@ const val RESULT_BUG_REPORT = 104
 const val RESULT_REPAIR_DB = 105
 const val REQUEST_OPEN_DOCUMENT = 106
 const val REQUEST_SETTINGS = 107
+const val REQUEST_INTRO = 108
 
 @Inject
 @ActivityScope
@@ -126,24 +128,40 @@ class ListHabitsScreen(
     }
 
     fun onResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        Log.d("ListHabitsScreen", "onResult: requestCode=$requestCode, resultCode=$resultCode")
         when (requestCode) {
             REQUEST_OPEN_DOCUMENT -> onOpenDocumentResult(resultCode, data)
             REQUEST_SETTINGS -> onSettingsResult(resultCode)
+            REQUEST_INTRO -> onIntroResult(resultCode, data)
         }
     }
 
     private fun onOpenDocumentResult(resultCode: Int, data: Intent?) {
-        if (data == null) return
-        if (resultCode != Activity.RESULT_OK) return
+        Log.d("ListHabitsScreen", "onOpenDocumentResult: resultCode=$resultCode, data=$data")
+        if (data == null) {
+            Log.d("ListHabitsScreen", "onOpenDocumentResult: data is null")
+            return
+        }
+        if (resultCode != Activity.RESULT_OK) {
+            Log.d("ListHabitsScreen", "onOpenDocumentResult: resultCode is not RESULT_OK")
+            return
+        }
         try {
-            val inStream = activity.contentResolver.openInputStream(data.data!!)!!
+            val uri = data.data
+            Log.d("ListHabitsScreen", "onOpenDocumentResult: uri=$uri")
+            if (uri == null) return
+            val inStream = activity.contentResolver.openInputStream(uri)!!
             val cacheDir = activity.externalCacheDir
             val tempFile = File.createTempFile("import", "", cacheDir)
             inStream.copyTo(tempFile)
-            onImportData(JavaUserFile(tempFile.toPath())) { tempFile.delete() }
+            Log.d("ListHabitsScreen", "onOpenDocumentResult: file copied to ${tempFile.absolutePath}")
+            onImportData(JavaUserFile(tempFile.toPath())) { 
+                Log.d("ListHabitsScreen", "onOpenDocumentResult: deleting temp file")
+                tempFile.delete() 
+            }
         } catch (e: IOException) {
+            Log.e("ListHabitsScreen", "onOpenDocumentResult: import failed", e)
             activity.showMessage(activity.resources.getString(R.string.could_not_import))
-            e.printStackTrace()
         }
     }
 
@@ -154,6 +172,13 @@ class ListHabitsScreen(
             RESULT_EXPORT_DB -> onExportDB()
             RESULT_BUG_REPORT -> behavior.value.onSendBugReport()
             RESULT_REPAIR_DB -> behavior.value.onRepairDB()
+        }
+    }
+
+    private fun onIntroResult(resultCode: Int, data: Intent?) {
+        Log.d("ListHabitsScreen", "onIntroResult: resultCode=$resultCode, data=$data")
+        if (resultCode == Activity.RESULT_OK && data?.getBooleanExtra("isImport", false) == true) {
+            onOpenDocumentResult(Activity.RESULT_OK, data)
         }
     }
 
@@ -198,7 +223,8 @@ class ListHabitsScreen(
 
     override fun showIntroScreen() {
         val intent = intentFactory.startIntroActivity(activity)
-        activity.startActivity(intent)
+        @Suppress("DEPRECATION")
+        activity.startActivityForResult(intent, REQUEST_INTRO)
     }
 
     override fun showMessage(m: ListHabitsBehavior.Message) {
@@ -260,6 +286,7 @@ class ListHabitsScreen(
 
     override fun showSettingsScreen() {
         val intent = intentFactory.startSettingsActivity(activity)
+        @Suppress("DEPRECATION")
         activity.startActivityForResult(intent, REQUEST_SETTINGS)
     }
 
@@ -345,8 +372,10 @@ class ListHabitsScreen(
     }
 
     private fun onImportData(file: org.isoron.platform.io.UserFile, onFinished: () -> Unit) {
+        Log.d("ListHabitsScreen", "onImportData: file=$file")
         taskRunner.execute(
             importTaskFactory.create(file) { result ->
+                Log.d("ListHabitsScreen", "onImportData result: $result")
                 when (result) {
                     ImportDataTask.SUCCESS -> {
                         adapter.refresh()
